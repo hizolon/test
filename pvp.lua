@@ -10,7 +10,6 @@ local Workspace = game:GetService("Workspace")
 local Player = Players.LocalPlayer
 local FCS = getgenv().FCS
 
--- Создаем скролл внутри страницы PVP
 local Scroll = Instance.new("ScrollingFrame")
 Scroll.Name = "Scroll"
 Scroll.Position = UDim2.new(0, 0, 0, 0)
@@ -22,7 +21,6 @@ Scroll.ScrollBarImageColor3 = Color3.fromRGB(255, 0, 0)
 Scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 Scroll.Parent = page
 
--- ===== Константы =====
 local SIDE_PADDING = 7
 local GAP = 6
 local VALUE_WIDTH = 55
@@ -90,9 +88,6 @@ local function keyFromString(s)
     return nil
 end
 
--- =========================================================
--- 1) TP PLAYER KILL
--- =========================================================
 local tpEnabled = false
 local holdingM1 = false
 local attackedThisHold = false
@@ -290,9 +285,6 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- =========================================================
--- 2) AUTO MANS
--- =========================================================
 local autoMansEnabled = false
 local amRadius = 10
 local amTransp = 50
@@ -546,9 +538,6 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- =========================================================
--- 3) AIM
--- =========================================================
 local aimEnabled = false
 local aimCam = Workspace.CurrentCamera
 local aimHotkey = Enum.KeyCode.R
@@ -652,9 +641,6 @@ end)
 AimKeyBox.FocusLost:Connect(function() AimKeyBox:ReleaseFocus() end)
 RunService.RenderStepped:Connect(aimUpdate)
 
--- =========================================================
--- 4) FLASH-STEP
--- =========================================================
 local flashEnabled = false
 local flashHotkey = Enum.KeyCode.T
 local FLASH_Y = 160
@@ -765,9 +751,6 @@ UIS.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 
--- =========================================================
--- 5) INVISIBILITY (перемещена выше Anti ragdoll, горячая клавиша Z)
--- =========================================================
 local INVIS_Y = 190
 local invisActive = false
 local invisModel = Instance.new("Model", Workspace)
@@ -967,9 +950,6 @@ RunService.Heartbeat:Connect(function()
     invisProcessing = false
 end)
 
--- =========================================================
--- 6) NOCLIP (логика)
--- =========================================================
 local noclipEnabled = false
 local NoclipConnection = nil
 local floatName = "HumanoidRootPart"
@@ -1048,9 +1028,6 @@ NoclipBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- =========================================================
--- 7) ANTI RAGDOLL (перемещена ниже Invisibility)
--- =========================================================
 local antiRagdollEnabled = false
 local defaultGravity = workspace.Gravity
 local AR_Y = 250
@@ -1098,9 +1075,6 @@ task.spawn(function()
     end
 end)
 
--- =========================================================
--- 8) УВЕДОМЛЕНИЕ (для Anti Dead Counter)
--- =========================================================
 local notifGui = Instance.new("ScreenGui")
 notifGui.Name = "ID:11915758727_Notif"
 notifGui.ResetOnSpawn = false
@@ -1191,9 +1165,6 @@ local function showCounterNotification(nick, duration)
     end)
 end
 
--- =========================================================
--- 9) УДАЛЕНИЕ "0" ПОСЛЕ DEATH COUNTER
--- =========================================================
 local function looksLikeZero(text)
     if type(text) ~= "string" then return false end
     local t = text:gsub("%s", "")
@@ -1310,9 +1281,6 @@ local function applyHighlight(character, color, name, duration)
     end
 end
 
--- =========================================================
--- 10) ANTI DEAD COUNTER
--- =========================================================
 local ADC_Y = 280
 local antiCounterActive = false
 local tsbWatchers = {}
@@ -1483,9 +1451,6 @@ Players.PlayerRemoving:Connect(function(p)
     counterCooldown[p] = nil
 end)
 
--- =========================================================
--- 11) СЛАЙДЕРЫ
--- =========================================================
 local draggingSlider = false
 local activeSlider = nil
 
@@ -1525,5 +1490,4 @@ end)
 updateCubeVisuals()
 updateAmVisuals()
 
--- CanvasSize: до конца Anti dead counter
 Scroll.CanvasSize = UDim2.new(0, 0, 0, ADC_Y + ROW_H + 10)
