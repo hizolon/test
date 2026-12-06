@@ -328,9 +328,6 @@ fovRow.Button.MouseButton1Click:Connect(function()
     end
 end)
 
--- =========================================================
--- FLY GUI (полный оригинал)
--- =========================================================
 local FlyButton = Instance.new("TextButton")
 FlyButton.Name = "FlyButton"
 FlyButton.Position = UDim2.new(0, MV_SIDE_PADDING, 0, 7 + 5 * MV_ROW_STEP + 6)
@@ -767,9 +764,6 @@ UIS.InputBegan:Connect(function(input, gp)
     if flyToggleCallback then flyToggleCallback() end
 end)
 
--- =========================================================
--- ПЕРЕТАСКИВАНИЕ СЛАЙДЕРОВ MOVEMENT
--- =========================================================
 local mvDraggingSlider = false
 local mvActiveRow = nil
 
