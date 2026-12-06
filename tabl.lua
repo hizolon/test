@@ -21,9 +21,6 @@ end
 
 local function Message(t, x, d) pcall(function() StarterGui:SetCore("SendNotification", {Title=t, Text=x, Duration=d}) end) end
 
--- =========================================================
--- ОКНО
--- =========================================================
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "ID:???????"
 ScreenGui.ResetOnSpawn = false
@@ -164,7 +161,6 @@ end
 registerPage("Home"); registerPage("Movement"); registerPage("PVP"); registerPage("Hitbox"); registerPage("HP"); registerPage("Telepots"); registerPage("Settings")
 makeTab("Home", 1); makeTab("Movement", 2); makeTab("PVP", 3); makeTab("Hitbox", 4); makeTab("HP", 5); makeTab("Telepots", 6); makeTab("Settings", 7)
 
--- Визуальное переименование вкладки Hitbox → Visuals (ключ остаётся "Hitbox")
 tabButtons["Hitbox"].Text = "Visuals"
 
 local minimized = false
@@ -186,9 +182,6 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 
--- =========================================================
--- СИСТЕМА КЛЮЧА (БЕЗ ПРОВЕРКИ ID)
--- =========================================================
 local LockOverlay = Instance.new("Frame")
 LockOverlay.Name = "LockOverlay"
 LockOverlay.Size = UDim2.new(1, 0, 1, 0)
@@ -251,9 +244,6 @@ KeyStatus.Parent = LockOverlay
 task.wait(0.1)
 KeyInput:ReleaseFocus()
 
--- =========================================================
--- ССЫЛКИ НА ФАЙЛЫ
--- =========================================================
 local files = {
     Home = "https://raw.githubusercontent.com/hizolon/test/refs/heads/main/home.lua",
     Movement = "https://raw.githubusercontent.com/hizolon/test/refs/heads/main/movement.lua",
@@ -300,7 +290,6 @@ UnlockButton.MouseButton1Click:Connect(function()
         showPage("Home")
         Message("Скрипт успешно разблокирован :D", "Нихуя ты молодец", 5)
 
-        -- Последовательная загрузка вкладок с паузой 0.15 с
         task.spawn(function()
             local order = { "Home", "Movement", "PVP", "Hitbox", "HP", "Telepots", "Settings" }
             for _, name in ipairs(order) do
@@ -324,9 +313,6 @@ KeyInput:GetPropertyChangedSignal("Text"):Connect(function()
     end
 end)
 
--- =========================================================
--- STATS
--- =========================================================
 local function startStatsGui()
     local W, H, SP, Y = 64, 24, 6, 10
     local guiParent = Player:WaitForChild("PlayerGui", 10)
