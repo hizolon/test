@@ -18,8 +18,10 @@ local HP_MAX_VALUE = 99
 local HP_HYSTERESIS = 5
 local HP_SHIELD_RESTORE = 10
 
-local HP_RESPAWN_Y_MIN = 100
-local HP_RESPAWN_Y_MAX = 2000
+local HP_RESPAWN_Y_MIN = -5000
+local HP_RESPAWN_Y_MAX = 10000
+local HP_RESPAWN_WINDOW = 2
+local HP_RESPAWN_TARGET = 2
 
 local function hpCreateButton(name, yBase)
     local b = Instance.new("TextButton")
@@ -256,26 +258,50 @@ end
 
 local respawnEnabled = false
 local POSITION_BUFFER = {}
-local BUFFER_SECONDS = 2
+local BUFFER_SECONDS = HP_RESPAWN_WINDOW
 
 local function updatePositionBuffer()
-    if not respawnEnabled then return end
-    if FCS.saveZonaEnabled then return end
-    if FCS.godEnabled then return end
     local hrp = getHRP()
     if not hrp then return end
-    local y = hrp.Position.Y
-    if y < HP_RESPAWN_Y_MIN or y > HP_RESPAWN_Y_MAX then return end
+    local hum = getHum()
+    if not hum or hum.Health <= 0 then return end
+    local p = hrp.Position
+    if p.Y < HP_RESPAWN_Y_MIN or p.Y > HP_RESPAWN_Y_MAX then return end
+
     local now = os.clock()
     table.insert(POSITION_BUFFER, { t = now, cf = hrp.CFrame })
-    while #POSITION_BUFFER > 0 and now - POSITION_BUFFER[1].t > BUFFER_SECONDS do
-        table.remove(POSITION_BUFFER, 1)
+
+    local cutoff = now - BUFFER_SECONDS
+    local firstKeep = 1
+    for i = 1, #POSITION_BUFFER do
+        if POSITION_BUFFER[i].t >= cutoff then
+            firstKeep = i
+            break
+        end
+    end
+    if firstKeep > 1 then
+        local trimmed = {}
+        for i = firstKeep, #POSITION_BUFFER do
+            trimmed[#trimmed + 1] = POSITION_BUFFER[i]
+        end
+        POSITION_BUFFER = trimmed
     end
 end
 
 local function getPosition2SecAgo()
     if #POSITION_BUFFER == 0 then return nil end
-    return POSITION_BUFFER[1].cf
+    local now = os.clock()
+    local target = now - HP_RESPAWN_TARGET
+    local best = POSITION_BUFFER[1]
+    local bestDelta = math.abs(best.t - target)
+    for i = 2, #POSITION_BUFFER do
+        local d = math.abs(POSITION_BUFFER[i].t - target)
+        if d < bestDelta then
+            best = POSITION_BUFFER[i]
+            bestDelta = d
+        end
+    end
+    return best.cf
 end
 
 local godHeartbeatConn = nil
@@ -432,20 +458,34 @@ Player.CharacterAdded:Connect(function(char)
     if not respawnEnabled then return end
     local savedCF = getPosition2SecAgo()
     if not savedCF then return end
+
     local hrp = char:WaitForChild("HumanoidRootPart", 5)
-    if hrp then
-        task.wait(0.3)
-        hrp.AssemblyLinearVelocity = Vector3.zero
-        hrp.AssemblyAngularVelocity = Vector3.zero
-        hrp.CFrame = savedCF
-        task.wait(0.05)
-        local hrp2 = char:FindFirstChild("HumanoidRootPart")
-        if hrp2 then
-            hrp2.AssemblyLinearVelocity = Vector3.zero
-            hrp2.CFrame = savedCF
+    if not hrp then return end
+
+    local function applyCF()
+        local h = char:FindFirstChild("HumanoidRootPart")
+        if not h then return end
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            pcall(function() hum.AutoRotate = false end)
         end
+        h.AssemblyLinearVelocity = Vector3.zero
+        h.AssemblyAngularVelocity = Vector3.zero
+        h.CFrame = savedCF
     end
-    POSITION_BUFFER = {}
+
+    task.wait(0.15); applyCF()
+    task.wait(0.10); applyCF()
+    task.wait(0.15); applyCF()
+
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if hum then
+        task.delay(1, function()
+            if hum and hum.Parent then
+                pcall(function() hum.AutoRotate = true end)
+            end
+        end)
+    end
 end)
 
 local savedCFrame = nil
@@ -458,10 +498,7 @@ local function enableSaveZona(restoreHPPercent)
     savedCFrame = hrp.CFrame
     enableSaveShield(restoreHPPercent)
 
-    POSITION_BUFFER = {}
-    if respawnEnabled then
-        table.insert(POSITION_BUFFER, { t = os.clock(), cf = savedCFrame })
-    end
+    table.insert(POSITION_BUFFER, { t = os.clock(), cf = savedCFrame })
 
     ensurePlatform()
 
@@ -494,10 +531,8 @@ local function disableSaveZona(restore)
     disableSaveShield()
     destroyPlatform()
 
-    if respawnEnabled and restoreCF then
-        POSITION_BUFFER = { { t = os.clock(), cf = restoreCF } }
-    else
-        POSITION_BUFFER = {}
+    if restoreCF then
+        table.insert(POSITION_BUFFER, { t = os.clock(), cf = restoreCF })
     end
 end
 
@@ -615,7 +650,6 @@ autoResetRow.onChanged = function(_) end
 local respawnBtn = hpCreateButton("Respawn last pos", 170)
 respawnBtn.onChanged = function(en)
     respawnEnabled = en
-    if not en then POSITION_BUFFER = {} end
 end
 
 local godBtn = hpCreateButton("God Mode", 204)
