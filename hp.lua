@@ -219,7 +219,6 @@ UIS.InputEnded:Connect(function(input)
     end
 end)
 
--- ===== HP логика =====
 local HP_PLATFORM_Y = -1000
 local HP_RESET_Y = -400
 
@@ -520,14 +519,12 @@ local function doReset()
     end)
 end
 
--- UI сборка HP
 local saveZonaBtn = hpCreateButton("Save zona", 6)
 saveZonaBtn.button.Size = UDim2.new(1, -(HP_SIDE_PADDING * 2 + HP_GAP + HP_VALUE_WIDTH), 0, 24)
 saveZonaBtn.onChanged = function(en)
     if en then enableSaveZona(50) else disableSaveZona() end
 end
 
--- Горячая клавиша Save zona (стиль как у Aim)
 local SaveZonaKeyBox = Instance.new("TextBox")
 SaveZonaKeyBox.Name = "SaveZonaKeyBox"
 SaveZonaKeyBox.AnchorPoint = Vector2.new(1, 0)
