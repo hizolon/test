@@ -51,14 +51,34 @@ local TitleBarCorner = Instance.new("UICorner"); TitleBarCorner.CornerRadius = U
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, -26, 1, 0)
 Title.BackgroundTransparency = 1
-Title.Text = "FCS | commit a2f9c5e | Game: TSB | DS: gg/????????"
-Title.TextColor3 = Color3.fromRGB(255, 0, 0)
+Title.Text = "FCS | A2.18.45"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255) 
 Title.Font = Enum.Font.SourceSansBold
 Title.TextSize = 11
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Position = UDim2.new(0, 7, 0, 0)
 Title.ZIndex = 6
 Title.Parent = TitleBar
+
+-- === БЕСКОНЕЧНОЕ ПЕРЕЛИВАНИЕ НА ВЕСЬ ТЕКСТ ===
+local TitleGradient = Instance.new("UIGradient")
+TitleGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 0, 0)),
+    ColorSequenceKeypoint.new(0.40, Color3.fromRGB(255, 0, 0)),
+    ColorSequenceKeypoint.new(0.50, Color3.fromRGB(255, 150, 150)),
+    ColorSequenceKeypoint.new(0.60, Color3.fromRGB(255, 0, 0)),
+    ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 0, 0)),
+})
+TitleGradient.Parent = Title
+
+local titleTime = 0
+RunService.Heartbeat:Connect(function(dt)
+    if not TitleGradient or not TitleGradient.Parent then return end
+    titleTime = titleTime + dt * 0.1
+    local offset = math.sin(titleTime) * 1.0
+    TitleGradient.Offset = Vector2.new(-offset, 0)
+end)
+-- ==============================================
 
 local MinimizeButton = Instance.new("TextButton")
 MinimizeButton.Position = UDim2.new(1, -21, 0, 0)
@@ -158,8 +178,25 @@ local function makeTab(name, order)
     tabButtons[name] = btn
 end
 
-registerPage("Home"); registerPage("Movement"); registerPage("PVP"); registerPage("Hitbox"); registerPage("HP"); registerPage("Telepots"); registerPage("Settings")
-makeTab("Home", 1); makeTab("Movement", 2); makeTab("PVP", 3); makeTab("Hitbox", 4); makeTab("HP", 5); makeTab("Telepots", 6); makeTab("Settings", 7)
+-- Регистрация страниц
+registerPage("Home")
+registerPage("Players")
+registerPage("Movement")
+registerPage("PVP")
+registerPage("Hitbox")
+registerPage("HP")
+registerPage("Telepots")
+registerPage("Settings")
+
+-- Создание кнопок (порядок сдвинут: Players идёт после Home)
+makeTab("Home", 1)
+makeTab("Players", 2)
+makeTab("Movement", 3)
+makeTab("PVP", 4)
+makeTab("Hitbox", 5)
+makeTab("HP", 6)
+makeTab("Telepots", 7)
+makeTab("Settings", 8)
 
 tabButtons["Hitbox"].Text = "Visuals"
 
@@ -246,6 +283,7 @@ KeyInput:ReleaseFocus()
 
 local files = {
     Home = "https://raw.githubusercontent.com/hizolon/test/refs/heads/main/home.lua",
+    Players = "https://raw.githubusercontent.com/hizolon/test/refs/heads/main/players.lua",
     Movement = "https://raw.githubusercontent.com/hizolon/test/refs/heads/main/movement.lua",
     PVP = "https://raw.githubusercontent.com/hizolon/test/refs/heads/main/pvp.lua",
     Hitbox = "https://raw.githubusercontent.com/hizolon/test/refs/heads/main/hitbox.lua",
@@ -291,7 +329,8 @@ UnlockButton.MouseButton1Click:Connect(function()
         Message("Скрипт успешно разблокирован :D", "Нихуя ты молодец", 5)
 
         task.spawn(function()
-            local order = { "Home", "Movement", "PVP", "Hitbox", "HP", "Telepots", "Settings" }
+            -- Порядок загрузки: Players идёт вторым после Home
+            local order = { "Home", "Players", "Movement", "PVP", "Hitbox", "HP", "Telepots", "Settings" }
             for _, name in ipairs(order) do
                 if files[name] then
                     loadTab(name)
@@ -411,5 +450,25 @@ local function startStatsGui()
         end
     end)
 end
+
+task.spawn(function()
+    while task.wait(10) do
+        local msg = "[Flarnux Core Soft] Цифровая подпись: 8f2a6bd0944e512e90bcb08b36a5b8f51d5402f2"
+        warn("[FCS WARNING] " .. msg)
+        pcall(function() error("[FCS ERROR] " .. msg) end)
+    end
+end)
+
+task.spawn(function()
+    while task.wait(11) do
+        print("[Flarnux Core Soft] Цифровая подпись: 8f2a6bd0944e512e90bcb08b36a5b8f51d5402f2") 
+    end
+end)
+
+task.spawn(function()
+    while task.wait(11) do
+        print("НАШ ДИСКОРД СЕРВЕР: .gg/uJxKthGVxU") 
+    end
+end)
 
 startStatsGui()
