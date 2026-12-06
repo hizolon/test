@@ -10,7 +10,6 @@ local Workspace = game:GetService("Workspace")
 local Player = Players.LocalPlayer
 local FCS = getgenv().FCS
 
--- ===== Камера =====
 local Camera
 repeat task.wait() until Workspace.CurrentCamera
 Camera = Workspace.CurrentCamera
@@ -18,14 +17,12 @@ Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
     Camera = Workspace.CurrentCamera
 end)
 
--- ===== Drawing guard =====
 local Drawing = Drawing
 local hasDrawing = (Drawing ~= nil and Drawing.new ~= nil)
 if not hasDrawing then
     warn("[Hitbox] Drawing API недоступен — ESP будет отключён")
 end
 
--- ===== Корень страницы =====
 local Root = Instance.new("Frame")
 Root.Name = "HitboxRoot"
 Root.Size = UDim2.fromScale(1, 1)
@@ -33,7 +30,6 @@ Root.BackgroundTransparency = 1
 Root.BorderSizePixel = 0
 Root.Parent = page
 
--- ===== Стиль =====
 local SIDE_PADDING = 7
 local GAP = 6
 local VALUE_WIDTH = 55
@@ -83,7 +79,6 @@ local function makeSlider(yPos)
     return { Back = back, Fill = fill, Knob = knob }
 end
 
--- ===== Кнопки =====
 local HitboxPlayerBtn  = makeToggle("Hitbox player", 6, 28)
 local XrayPlayerBtn    = makeToggle("Xray player", 6 + 28 + SPACING, 28)
 local HitboxNpcBtn     = makeToggle("Hitbox NPC", 6 + 2 * (28 + SPACING), 28)
@@ -152,7 +147,6 @@ local XRayKeyCorner = Instance.new("UICorner"); XRayKeyCorner.CornerRadius = UDi
 
 local XRaySlider = makeSlider(XRAY_Y + ROW_H + SPACING)
 
--- ===== X-Ray визуал =====
 local function updateXRayVisuals()
     local a = math.clamp((xrayTransparencyPct - XRAY_MIN) / (XRAY_MAX - XRAY_MIN), 0, 1)
     XRaySlider.Fill.Size = UDim2.new(a, 0, 1, 0)
@@ -176,7 +170,6 @@ local function setXRayFromX(slider, mouseX)
     if xrayEnabled then applyXrayTransparency() end
 end
 
--- ===== Контур куба =====
 local function makeEdges(size, color, transparency)
     local folder = Instance.new("Folder")
     folder.Name = "HitboxEdges"
@@ -223,7 +216,6 @@ local function updateEdges(edges, baseCF)
     end
 end
 
--- ===== HITBOX PLAYER =====
 local hitboxPlayersEnabled = false
 local playerBoxes = {}
 
@@ -289,7 +281,6 @@ local function updatePlayerBoxes()
     end
 end
 
--- ===== HITBOX NPC =====
 local hitboxNpcEnabled = false
 local npcBoxes = {}
 
@@ -360,7 +351,6 @@ local function updateNpcBoxes()
     end
 end
 
--- ===== XRAY PLAYER =====
 local xrayPlayersEnabled = false
 local xrayPlayerHighlights = {}
 
@@ -403,7 +393,6 @@ local function refreshXrayPlayers()
     end
 end
 
--- ===== XRAY NPC =====
 local xrayNpcEnabled = false
 local xrayNpcHighlights = {}
 
@@ -445,7 +434,6 @@ local function refreshXrayNpcs()
     end
 end
 
--- ===== HITBOX OBJECT =====
 local hitboxObjectEnabled = false
 local objectBoxes = {}
 local objectConn = nil
@@ -609,7 +597,6 @@ local function stopObjectHitbox()
     queuedSet = {}
 end
 
--- ===== X-RAY =====
 local function isAnyCharacterOrNpc(inst)
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr.Character and inst:IsDescendantOf(plr.Character) then return true end
@@ -648,7 +635,6 @@ local function startXray()
     end)
 end
 
--- ===== PING TAG =====
 local pingEnabled = false
 local MAX_DISTANCE = 200
 local pingTags = {}
@@ -761,9 +747,6 @@ local function stopPing()
     clearPingTags()
 end
 
--- =========================================================
--- ESP (Интегрированы функции из EXUNYS ESP)
--- =========================================================
 local espBoxes = {}
 local espTracers = {}
 local espNameTags = {}
@@ -888,7 +871,6 @@ local function espCreate(character, plr)
                 end
             end
 
-            -- Полоска здоровья (обновление каждый кадр)
             local outline = espHealthBars[plr].Outline
             local bar = espHealthBars[plr].Bar
             
@@ -1003,7 +985,6 @@ local function stopESP()
     espPlayerConns = {}
 end
 
--- ===== ПЕРЕКЛЮЧАТЕЛИ =====
 HitboxPlayerBtn.MouseButton1Click:Connect(function()
     hitboxPlayersEnabled = not hitboxPlayersEnabled
     HitboxPlayerBtn.Text = "Hitbox player: " .. (hitboxPlayersEnabled and "ON" or "OFF")
@@ -1068,7 +1049,6 @@ UIS.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 
--- ===== ХОТКЕИ =====
 local function normalizeKey(s)
     s = string.upper(s)
     s = string.gsub(s, "[^A-Z0-9]", "")
@@ -1112,7 +1092,6 @@ UIS.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 
--- ===== СЛАЙДЕР X-RAY =====
 local draggingXRaySlider = false
 
 XRaySlider.Back.InputBegan:Connect(function(input)
@@ -1136,7 +1115,6 @@ end)
 
 updateXRayVisuals()
 
--- ===== ФОНОВЫЕ ОБНОВЛЕНИЯ =====
 Players.PlayerAdded:Connect(function(plr)
     if pingEnabled and plr ~= Player then watchPlayerCharacter(plr) end
     if hitboxPlayersEnabled then task.wait(0.5); refreshPlayerBoxes() end
@@ -1160,7 +1138,6 @@ Player.CharacterAdded:Connect(function()
     if xrayPlayersEnabled then refreshXrayPlayers() end
 end)
 
--- ===== ЦИКЛ ОБНОВЛЕНИЯ =====
 task.spawn(function()
     while true do
         task.wait(1)
