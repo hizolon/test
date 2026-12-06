@@ -348,11 +348,13 @@ local flyToggleCallback = nil
 local flyHotkey = Enum.KeyCode.V
 local flyHotkeyCapturing = false
 local flyHotkeyCaptureConn = nil
+local resetFlySettings = nil 
 
 local function destroyFlyGui()
     if flyGui then flyGui:Destroy(); flyGui = nil end
     flyActive = false
     flyToggleCallback = nil
+    if resetFlySettings then resetFlySettings() end 
 end
 
 local function getGuiParent()
@@ -487,7 +489,7 @@ local function createFlyGui()
     SpeedLabel.Size = UDim2.new(1, -14, 0, 18)
     SpeedLabel.Position = UDim2.new(0, 7, 0, 120)
     SpeedLabel.BackgroundTransparency = 1
-    SpeedLabel.Text = "Speed: 50"
+    SpeedLabel.Text = "Speed: 70"
     SpeedLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
     SpeedLabel.Font = Enum.Font.SourceSans
     SpeedLabel.TextSize = 11
@@ -616,6 +618,12 @@ local function createFlyGui()
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then draggingSpeed = false end
     end)
 
+    resetFlySettings = function()
+        flySpeed = 70
+        updateSlider()
+        setSpeedLabel()
+    end
+
     local function getCharParts()
         local char = Player.Character
         if not char then return nil end
@@ -640,11 +648,6 @@ local function createFlyGui()
             pcall(function() hum.AutoRotate = true end)
         end
         if char and char:FindFirstChild("Animate") then char.Animate.Disabled = flyAnimSaved or false end
-        
-        -- Сброс настроек при выключении
-        flySpeed = 50
-        updateSlider()
-        setSpeedLabel()
         
         OnOffButton.Text = "fly: OFF"
         OnOffButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
