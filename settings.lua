@@ -29,7 +29,7 @@ local function withSettingsBusy(fn)
 end
 
 local SCRIPT_SOURCE = [[
-loadstring(game:HttpGet("https://твой-хостинг/script.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/hizolon/test/refs/heads/main/tabl.lua"))()
 ]]
 
 local function queueScriptForNextServer()
