@@ -2,6 +2,14 @@
 local page = getgenv().FCS.pages["Players"]
 if not page then return end
 
+-- Симметричные отступы для всех элементов вкладки
+local PagePadding = Instance.new("UIPadding")
+PagePadding.PaddingTop = UDim.new(0, 6)
+PagePadding.PaddingBottom = UDim.new(0, 6)
+PagePadding.PaddingLeft = UDim.new(0, 5)
+PagePadding.PaddingRight = UDim.new(0, 5)
+PagePadding.Parent = page
+
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
@@ -35,10 +43,7 @@ local CONFIG = {
     POSITION_MODE = "Below",
 }
 
-local GUI_W, GUI_H = 210, 265
-
 local StatusLabel = Instance.new("TextLabel")
-StatusLabel.Position = UDim2.new(0, 0, 0, 4)
 StatusLabel.Size = UDim2.new(1, 0, 0, 16)
 StatusLabel.BackgroundTransparency = 1
 StatusLabel.Text = "Выбери цель и нажми START"
@@ -49,8 +54,8 @@ StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
 StatusLabel.Parent = page
 
 local SelectionFrame = Instance.new("Frame")
-SelectionFrame.Position = UDim2.new(0, 0, 0, 24)
-SelectionFrame.Size = UDim2.new(1, 0, 0, 100)
+SelectionFrame.Position = UDim2.new(0, 0, 0, 20)
+SelectionFrame.Size = UDim2.new(1, 0, 0, 110) -- Увеличили высоту списка
 SelectionFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
 SelectionFrame.BorderSizePixel = 0
 SelectionFrame.Parent = page
@@ -67,8 +72,8 @@ PlayerScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
 PlayerScrollFrame.Parent = SelectionFrame
 
 local ToggleButton = Instance.new("TextButton")
-ToggleButton.Position = UDim2.new(0, 0, 0, 132)
-ToggleButton.Size = UDim2.new(1, 0, 0, 26)
+ToggleButton.Position = UDim2.new(0, 0, 0, 136)
+ToggleButton.Size = UDim2.new(1, 0, 0, 24)
 ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
 ToggleButton.BorderSizePixel = 0
 ToggleButton.Text = "START"
@@ -79,7 +84,7 @@ ToggleButton.Parent = page
 local ToggleCorner = Instance.new("UICorner"); ToggleCorner.CornerRadius = UDim.new(0, 4); ToggleCorner.Parent = ToggleButton
 
 local PositionButton = Instance.new("TextButton")
-PositionButton.Position = UDim2.new(0, 0, 0, 164)
+PositionButton.Position = UDim2.new(0, 0, 0, 166)
 PositionButton.Size = UDim2.new(0.5, -2, 0, 22)
 PositionButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 PositionButton.BorderSizePixel = 0
@@ -91,7 +96,7 @@ PositionButton.Parent = page
 local PosCorner = Instance.new("UICorner"); PosCorner.CornerRadius = UDim.new(0, 4); PosCorner.Parent = PositionButton
 
 local TeleportToPlayerButton = Instance.new("TextButton")
-TeleportToPlayerButton.Position = UDim2.new(0.5, 2, 0, 164)
+TeleportToPlayerButton.Position = UDim2.new(0.5, 2, 0, 166)
 TeleportToPlayerButton.Size = UDim2.new(0.5, -2, 0, 22)
 TeleportToPlayerButton.BackgroundColor3 = Color3.fromRGB(60, 60, 120)
 TeleportToPlayerButton.BorderSizePixel = 0
@@ -102,21 +107,8 @@ TeleportToPlayerButton.TextSize = 10
 TeleportToPlayerButton.Parent = page
 local TeleportCorner = Instance.new("UICorner"); TeleportCorner.CornerRadius = UDim.new(0, 4); TeleportCorner.Parent = TeleportToPlayerButton
 
--- Замена кнопки "Закрыть" на кнопку "Выключить"
-local StopButton = Instance.new("TextButton")
-StopButton.Position = UDim2.new(0, 0, 0, 194)
-StopButton.Size = UDim2.new(1, 0, 0, 22)
-StopButton.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
-StopButton.BorderSizePixel = 0
-StopButton.Text = "ПРИНУДИТЕЛЬНО ВЫКЛЮЧИТЬ"
-StopButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-StopButton.Font = Enum.Font.SourceSansBold
-StopButton.TextSize = 10
-StopButton.Parent = page
-local StopCorner = Instance.new("UICorner"); StopCorner.CornerRadius = UDim.new(0, 4); StopCorner.Parent = StopButton
-
 local DropdownLabel = Instance.new("TextLabel")
-DropdownLabel.Position = UDim2.new(0, 0, 0, 222)
+DropdownLabel.Position = UDim2.new(0, 0, 0, 198)
 DropdownLabel.Size = UDim2.new(1, 0, 0, 14)
 DropdownLabel.BackgroundTransparency = 1
 DropdownLabel.Text = "Метод:"
@@ -127,7 +119,7 @@ DropdownLabel.TextXAlignment = Enum.TextXAlignment.Left
 DropdownLabel.Parent = page
 
 local DropdownButton = Instance.new("TextButton")
-DropdownButton.Position = UDim2.new(0, 0, 0, 238)
+DropdownButton.Position = UDim2.new(0, 0, 0, 214)
 DropdownButton.Size = UDim2.new(1, 0, 0, 22)
 DropdownButton.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
 DropdownButton.BorderSizePixel = 0
@@ -142,8 +134,8 @@ local DropdownCorner = Instance.new("UICorner"); DropdownCorner.CornerRadius = U
 local DROPDOWN_VISIBLE = 4
 local ITEM_H = 20
 local DropdownFrame = Instance.new("Frame")
-DropdownFrame.Position = UDim2.new(0, 0, 0, 238 - (DROPDOWN_VISIBLE * ITEM_H + 4) - 2)
-DropdownFrame.Size = UDim2.fromOffset(GUI_W, DROPDOWN_VISIBLE * ITEM_H + 4)
+DropdownFrame.Position = UDim2.new(0, 0, 0, 214 - (DROPDOWN_VISIBLE * ITEM_H + 4) - 2)
+DropdownFrame.Size = UDim2.new(1, 0, 0, DROPDOWN_VISIBLE * ITEM_H + 4)
 DropdownFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 DropdownFrame.BorderSizePixel = 0
 DropdownFrame.Visible = false
@@ -163,8 +155,8 @@ DropdownScroll.ZIndex = 11
 DropdownScroll.Parent = DropdownFrame
 
 local PositionFrame = Instance.new("Frame")
-PositionFrame.Position = UDim2.new(0, 0, 0, 164 - (3 * 20 + 4) - 2)
-PositionFrame.Size = UDim2.fromOffset(GUI_W, 3 * 20 + 4)
+PositionFrame.Position = UDim2.new(0, 0, 0, 166 - (3 * 20 + 4) - 2)
+PositionFrame.Size = UDim2.new(1, 0, 0, 3 * 20 + 4)
 PositionFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 PositionFrame.BorderSizePixel = 0
 PositionFrame.Visible = false
@@ -805,15 +797,6 @@ ToggleButton.MouseButton1Click:Connect(function()
 end)
 
 TeleportToPlayerButton.MouseButton1Click:Connect(TeleportToSelectedPlayer)
-
-StopButton.MouseButton1Click:Connect(function()
-    StopBackstab()
-    ClearTargetHighlight()
-    if CharacterConnection then CharacterConnection:Disconnect() end
-    if CameraConnection then CameraConnection:Disconnect() end
-    for _, c in ipairs(CleanupConnections) do c:Disconnect() end
-    notify("Скрипт", "Функции вкладки Players отключены", 3)
-end)
 
 local dropdownOpen = false
 local methodButtons = {}
