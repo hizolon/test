@@ -315,7 +315,7 @@ UnlockButton.MouseButton1Click:Connect(function()
     KeyStatus.Text = "Введите ключ для доступа -.-"
     KeyStatus.TextColor3 = Color3.fromRGB(200, 200, 200)
 
-    if KeyInput.Text == "" then
+    if KeyInput.Text == "F" then
         FCS.Unlocked = true
         KeyStatus.Text = "Скрипт разблокирован! ;3"
         KeyStatus.TextColor3 = Color3.fromRGB(0, 255, 0)
