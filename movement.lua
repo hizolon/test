@@ -531,7 +531,7 @@ local function createFlyGui()
     HintLabel.Size = UDim2.new(1, -14, 0, 16)
     HintLabel.Position = UDim2.new(0, 7, 0, 158)
     HintLabel.BackgroundTransparency = 1
-    HintLabel.Text = "WASD • Space ↑ • Ctrl ↓"
+    HintLabel.Text = "WASD • Space/Alt ↑ • Ctrl ↓"
     HintLabel.TextColor3 = Color3.fromRGB(120, 120, 120)
     HintLabel.Font = Enum.Font.SourceSans
     HintLabel.TextSize = 10
@@ -579,8 +579,8 @@ local function createFlyGui()
         end)
     end)
 
-    local flySpeed = 50
-    local maxFlySpeed = 5555
+    local flySpeed = 70
+    local maxFlySpeed = 3333
     local minFlySpeed = 10
     local upPressed, downPressed, spacePressed, ctrlPressed = false, false, false, false
     local bodyGyro, bodyVel, flyAnimSaved = nil, nil, nil
@@ -640,6 +640,12 @@ local function createFlyGui()
             pcall(function() hum.AutoRotate = true end)
         end
         if char and char:FindFirstChild("Animate") then char.Animate.Disabled = flyAnimSaved or false end
+        
+        -- Сброс настроек при выключении
+        flySpeed = 50
+        updateSlider()
+        setSpeedLabel()
+        
         OnOffButton.Text = "fly: OFF"
         OnOffButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
     end
@@ -717,11 +723,11 @@ local function createFlyGui()
     UIS.InputBegan:Connect(function(input, gp)
         if gp then return end
         if not flyActive then return end
-        if input.KeyCode == Enum.KeyCode.Space then spacePressed = true end
+        if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.LeftAlt or input.KeyCode == Enum.KeyCode.RightAlt then spacePressed = true end
         if input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.RightControl then ctrlPressed = true end
     end)
     UIS.InputEnded:Connect(function(input, gp)
-        if input.KeyCode == Enum.KeyCode.Space then spacePressed = false end
+        if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.LeftAlt or input.KeyCode == Enum.KeyCode.RightAlt then spacePressed = false end
         if input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.RightControl then ctrlPressed = false end
     end)
 
