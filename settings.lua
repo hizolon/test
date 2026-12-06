@@ -241,7 +241,6 @@ BtnAnother.MouseButton1Click:Connect(function()
     end)
 end)
 
--- ===== Full brightness =====
 local brightnessEnabled = false
 local originalLighting = {
     Brightness = Lighting.Brightness,
@@ -281,7 +280,6 @@ BtnBrightness.MouseButton1Click:Connect(function()
     end
 end)
 
--- ===== No shadows =====
 local noShadowsEnabled = false
 local shadowsOriginal = {
     GlobalShadows = Lighting.GlobalShadows,
